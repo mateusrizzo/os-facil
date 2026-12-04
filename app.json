@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "OS Fácil",
+    "slug": "os-facil",
+    "scheme": "osfacil",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.mateusrizzo.osfacil"
+    },
+    "android": {
+      "package": "com.mateusrizzo.osfacil",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#1E4E8C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-splash-screen", { "backgroundColor": "#F4F6F9", "image": "./assets/splash-icon.png", "imageWidth": 120 }]
+    ]
+  }
+}

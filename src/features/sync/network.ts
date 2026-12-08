@@ -1,4 +1,5 @@
 import { observable, syncState } from '@legendapp/state';
+import { useValue } from '@legendapp/state/react';
 import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 import { AppState } from 'react-native';
 
@@ -8,14 +9,23 @@ import { getServiceOrders$ } from '../service-orders/store';
 // aviso de "sem internet" antes da primeira leitura do NetInfo.
 export const isOnline$ = observable(true);
 
+// Para as telas, sem precisar importar nada do Legend-State.
+export function useIsOnline(): boolean {
+  return useValue(isOnline$);
+}
+
 // isInternetReachable pode vir null (ainda testando). Só conta como offline
 // quando não há conexão ou quando o teste diz que a internet não responde.
 export function isOnlineState(state: Pick<NetInfoState, 'isConnected' | 'isInternetReachable'>) {
   return state.isConnected === true && state.isInternetReachable !== false;
 }
 
+// Uma falha aqui já fica registrada no syncState (error) e o retry tenta de
+// novo. O catch só evita o aviso de promise rejeitada sem tratamento.
 function syncNow() {
-  syncState(getServiceOrders$()).sync();
+  syncState(getServiceOrders$())
+    .sync()
+    .catch(() => {});
 }
 
 // O Legend-State não percebe sozinho que a internet voltou. Pede um sync quando

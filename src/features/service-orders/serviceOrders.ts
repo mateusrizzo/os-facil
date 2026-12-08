@@ -95,3 +95,9 @@ export function refresh(): Promise<void> {
 export function useIsFirstLoad(): boolean {
   return useValue(() => !syncState(getServiceOrders$()).isLoaded.get());
 }
+
+// true quando as OS salvas no aparelho já foram lidas, mesmo sem resposta do
+// servidor. Offline, é o máximo que dá para esperar.
+export function useIsLocalLoaded(): boolean {
+  return useValue(() => syncState(getServiceOrders$()).isPersistLoaded.get());
+}

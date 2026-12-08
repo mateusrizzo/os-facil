@@ -4,8 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
-import { initStorage } from '../lib/storage';
-import { supabase } from '../lib/supabase';
+import { initLocalData } from '../features/auth/initLocalData';
 import { colors } from '../theme';
 
 // Segura a splash até o armazenamento local e a sessão estarem prontos.
@@ -16,14 +15,8 @@ export default function RootLayout() {
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    initStorage()
-      .then(async ({ dataWasReset }) => {
-        // A chave não abriu os dados locais: descarta a sessão e volta ao login.
-        if (dataWasReset) {
-          await supabase.auth.signOut({ scope: 'local' });
-        }
-        setReady(true);
-      })
+    initLocalData()
+      .then(() => setReady(true))
       .catch((e: unknown) => {
         SplashScreen.hideAsync();
         setError(e instanceof Error ? e : new Error(String(e)));

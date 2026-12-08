@@ -202,10 +202,11 @@ O sync em si não é testado: é responsabilidade do Legend-State. Fica coberto 
 
 ## 7. Riscos e pontos a validar no aparelho
 
-- [ ] A fila offline do Legend-State sobrevive a fechar o app em modo avião, e as alterações sobem quando a conexão volta, com o disparo via NetInfo.
+- [x] A fila offline do Legend-State sobrevive a fechar o app em modo avião, e as alterações sobem quando a conexão volta (validado no emulador: 4 OS criadas offline chegaram ao Supabase poucos segundos depois). Atenção: os envios só começam depois da primeira leitura bem-sucedida da tabela, e o `sync()` não reenvia pendências na hora; quem reenvia é o `retry`, em até 30 segundos.
 - [ ] Os tokens cabem no SecureStore do iOS com `userStorage` (limite em torno de 2KB por item).
 - [x] O soft delete via `fieldDeleted` envia um update com `deleted = true`, e não um DELETE (confirmado no código da lib). Mesmo assim, confira no Supabase depois de excluir uma OS: a tabela não tem policy de DELETE, então um DELETE falharia.
-- [ ] O Legend-State lida bem com `scheduled_at` e `paid_at` (timestamps). Ver a opção `stringifyDates` do plugin.
+- [x] O Legend-State lida bem com `scheduled_at` e `paid_at`: as datas ficam sempre como texto ISO no estado, então `stringifyDates` não é necessário.
+- [x] Projetos novos do Supabase não liberam à API tabelas criadas por SQL. Sem a migration de `GRANT` (`20261208000000_service_orders_grants.sql`), o app recebe "permission denied for table service_orders".
 
 **Limitações conhecidas, para o README:**
 - **Conflito:** o último a chegar ao servidor ganha, porque `updated_at` vem do `now()` do banco. Uma edição offline antiga, sincronizada depois, sobrescreve uma mais nova feita em outro aparelho. Com um técnico e um celular, isso é raro.

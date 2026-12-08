@@ -14,6 +14,13 @@ type StorageState = { storage: MMKV; encryptionKey: string };
 
 let state: StorageState | null = null;
 
+// Resolve quando initStorage() termina. Quem é criado antes disso (como o
+// cliente do Supabase, que lê a sessão logo ao ser criado) espera por aqui.
+let markReady: () => void = () => {};
+export const storageReady = new Promise<void>((resolve) => {
+  markReady = resolve;
+});
+
 export type StorageInit = {
   // true quando havia uma chave mas ela não abriu os dados. Os dados locais
   // foram apagados e a sessão precisa ser descartada (feito na etapa de auth).
@@ -37,7 +44,16 @@ export async function initStorage(): Promise<StorageInit> {
   }
 
   state = { storage, encryptionKey: key };
+  markReady();
   return { dataWasReset };
+}
+
+// Apaga os dados locais no logout. Grava a verificação de novo para a próxima
+// abertura não confundir "sem dados" com "chave que não abre".
+export function clearLocalData(): void {
+  const { storage } = getState();
+  storage.clearAll();
+  storage.set(CHECK_KEY, CHECK_VALUE);
 }
 
 function getState(): StorageState {

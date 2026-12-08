@@ -101,6 +101,8 @@ npx eas-cli build --profile preview --platform android
 - **Conflito:** o último a chegar ao servidor ganha, porque `updated_at` vem do `now()` do banco. Uma edição offline antiga, sincronizada depois, sobrescreve uma mais nova feita em outro aparelho. Com um técnico e um celular, isso é raro.
 - **Tempo de envio:** quando a conexão volta, o reenvio das alterações pendentes depende das novas tentativas do Legend-State e leva até uns 30 segundos. Nos testes no emulador levou entre 6 e 10 segundos.
 - **Legend-State v3 ainda é beta.** Por isso a versão está fixada, assim como a do `supabase-js` (a opção `userStorage` é experimental) e a do MMKV.
+- **Selo "Não enviada":** a lista de pendências do Legend-State não é observável, e ele registra a pendência no tick seguinte à escrita. O app relê as pendências com um `setTimeout(0)` depois de cada escrita. Se uma versão nova da lib mudar esse momento, o selo pode deixar de aparecer, por isso a versão está fixada.
+- **Erro de envio:** com o aparelho online, se o servidor recusar uma alteração, o banner avisa "Não foi possível enviar" e o app continua tentando. O aviso some quando a pendência é enviada.
 - **Arquivo vazio sem criptografia:** o plugin MMKV do Legend-State cria uma instância padrão (`obsPersist`) sem criptografia. Ela fica vazia, porque o app passa a própria configuração cifrada, mas existe no aparelho.
 
 ## 4. Modelo de dados
@@ -117,7 +119,7 @@ Uma tabela, `public.service_orders` (veja `supabase/migrations/`):
 | `description` | `text` | O serviço, até 2000 caracteres |
 | `status` | `text` | `quote` (Orçamento), `scheduled` (Agendada), `done` (Concluída), `canceled` (Cancelada) |
 | `scheduled_at` | `timestamptz` | Data e hora agendadas, opcional |
-| `paid_at` | `timestamptz` | Vazio significa não pago. **A receber** = `done` e `paid_at` vazio |
+| `paid_at` | `timestamptz` | Vazio significa não pago. **A receber** = `done` e `paid_at` vazio. Só OS concluída fica paga: se o status sair de `done`, o app apaga o `paid_at` ao salvar |
 | `total_cents` | `integer` | Valor em **centavos**, para não ter erro de arredondamento |
 | `created_at` / `updated_at` | `timestamptz` | Preenchidos pelo banco. Um trigger atualiza `updated_at` a cada mudança, e é por ele que o sync busca só o que mudou |
 | `deleted` | `boolean` | Soft delete. Excluir no app vira `deleted = true` |

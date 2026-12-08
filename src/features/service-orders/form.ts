@@ -1,5 +1,7 @@
 // Converte o que está nos campos do formulário (texto) em uma OS válida, e o
 // caminho inverso para a edição. Funções puras, testadas.
+import { z } from 'zod';
+
 import { formatCents, parseMoneyToCents } from '../../lib/money';
 import { formatPhone, normalizePhone } from '../../lib/phone';
 import { serviceOrderSchema, type ServiceOrder, type ServiceOrderInput, type Status } from './schema';
@@ -42,6 +44,8 @@ export function formFromOrder(order: ServiceOrder): FormValues {
 type ParseResult = { ok: true; input: ServiceOrderInput } | { ok: false; errors: FormErrors };
 
 // paidAt vem da OS que está sendo editada (o pagamento é marcado por outro botão).
+// Regra: só OS concluída pode estar paga. Se o status sair de "Concluída", o
+// pagamento é apagado, para nunca existir OS paga e agendada ao mesmo tempo.
 export function parseForm(values: FormValues, paidAt: string | null): ParseResult {
   const errors: FormErrors = {};
 
@@ -60,12 +64,12 @@ export function parseForm(values: FormValues, paidAt: string | null): ParseResul
     description: values.description,
     status: values.status,
     scheduled_at: values.scheduled_at,
-    paid_at: paidAt,
+    paid_at: values.status === 'done' ? paidAt : null,
     total_cents: totalCents ?? 0,
   });
 
   if (!result.success) {
-    const fieldErrors = result.error.flatten().fieldErrors;
+    const fieldErrors = z.flattenError(result.error).fieldErrors;
     errors.client_name = fieldErrors.client_name?.[0];
     errors.client_phone = fieldErrors.client_phone?.[0];
     errors.address = fieldErrors.address?.[0];

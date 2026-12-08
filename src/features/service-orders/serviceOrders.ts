@@ -20,15 +20,30 @@ function refreshPendingSoon() {
 // Tudo é gravado no estado local na hora. O envio ao Supabase acontece por baixo.
 
 // Cria a OS e devolve o id (gerado no app, então funciona offline).
-export function create(input: ServiceOrderInput): string {
+// Se já nasce concluída, a conclusão é agora.
+export function create(input: ServiceOrderInput, now: Date = new Date()): string {
   const id = Crypto.randomUUID();
-  getServiceOrders$()[id].set({ ...input, id, deleted: false });
+  const completedAt = input.status === 'done' ? now.toISOString() : null;
+  getServiceOrders$()[id].set({ ...input, id, deleted: false, completed_at: completedAt });
   refreshPendingSoon();
   return id;
 }
 
-export function update(id: string, input: ServiceOrderInput): void {
-  getServiceOrders$()[id].assign(input);
+// Regra do completed_at na edição:
+// - passou a ser Concluída: a conclusão é agora;
+// - saiu de Concluída: limpa;
+// - continuou Concluída: não mexe no campo, para manter a data original.
+export function update(id: string, input: ServiceOrderInput, now: Date = new Date()): void {
+  const wasDone = getById(id)?.status === 'done';
+  const isDone = input.status === 'done';
+
+  if (isDone && !wasDone) {
+    getServiceOrders$()[id].assign({ ...input, completed_at: now.toISOString() });
+  } else if (!isDone && wasDone) {
+    getServiceOrders$()[id].assign({ ...input, completed_at: null });
+  } else {
+    getServiceOrders$()[id].assign(input);
+  }
   refreshPendingSoon();
 }
 

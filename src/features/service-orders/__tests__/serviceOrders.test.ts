@@ -35,10 +35,16 @@ beforeEach(() => {
 
 describe('módulo serviceOrders', () => {
   it('cria com id do app, sem created_at, para o sync saber que é um insert', () => {
-    const id = serviceOrders.create(input);
+    const id = serviceOrders.create({ ...input, status: 'quote' });
 
     expect(id).toBe('uuid-1');
-    expect(serviceOrders.getById(id)).toEqual({ ...input, id, deleted: false });
+    expect(serviceOrders.getById(id)).toEqual({
+      ...input,
+      status: 'quote',
+      id,
+      deleted: false,
+      completed_at: null,
+    });
     expect(serviceOrders.getById(id)?.created_at).toBeUndefined();
   });
 
@@ -71,5 +77,41 @@ describe('módulo serviceOrders', () => {
 
     expect(serviceOrders.getById(id)?.paid_at).toBe('2026-12-08T15:00:00.000Z');
     expect(selectOrders(mockStore$.get(), 'toReceive', '')).toEqual([]);
+  });
+
+  describe('completed_at', () => {
+    const monday = new Date('2026-12-07T12:00:00.000Z');
+    const tuesday = new Date('2026-12-08T12:00:00.000Z');
+
+    it('cria já concluída com a hora atual', () => {
+      const id = serviceOrders.create(input, monday);
+
+      expect(serviceOrders.getById(id)?.completed_at).toBe(monday.toISOString());
+    });
+
+    it('preenche com a hora atual quando a edição passa para Concluída', () => {
+      const id = serviceOrders.create({ ...input, status: 'scheduled' }, monday);
+      expect(serviceOrders.getById(id)?.completed_at).toBeNull();
+
+      serviceOrders.update(id, { ...input, status: 'done' }, tuesday);
+
+      expect(serviceOrders.getById(id)?.completed_at).toBe(tuesday.toISOString());
+    });
+
+    it('limpa quando a edição tira a OS de Concluída', () => {
+      const id = serviceOrders.create(input, monday);
+
+      serviceOrders.update(id, { ...input, status: 'scheduled' }, tuesday);
+
+      expect(serviceOrders.getById(id)?.completed_at).toBeNull();
+    });
+
+    it('mantém a data original quando a OS continua Concluída', () => {
+      const id = serviceOrders.create(input, monday);
+
+      serviceOrders.update(id, { ...input, total_cents: 20000 }, tuesday);
+
+      expect(serviceOrders.getById(id)?.completed_at).toBe(monday.toISOString());
+    });
   });
 });

@@ -6,6 +6,7 @@ import * as Crypto from 'expo-crypto';
 import { pendingIdsFrom, selectOrders, type Filter } from './filters';
 import type { ServiceOrder, ServiceOrderInput } from './schema';
 import { getServiceOrders$ } from './store';
+import { buildSummary, type Period, type Summary } from './summary';
 
 // getPendingChanges não é observável, e o Legend-State registra a pendência num
 // setTimeout logo depois da escrita. Offline, nada observável muda depois disso.
@@ -67,6 +68,14 @@ export function getById(id: string): ServiceOrder | undefined {
 // Lista para a tela, já filtrada, buscada e ordenada. Atualiza sozinha.
 export function useServiceOrders({ filter, query }: { filter: Filter; query: string }) {
   return useValue(() => selectOrders(getServiceOrders$().get() ?? {}, filter, query));
+}
+
+// Números da tela de Resumo, calculados das OS do aparelho (funciona offline).
+// Recalcula quando qualquer OS muda. O "agora" é lido a cada cálculo.
+export function useSummary(period: Period): Summary {
+  return useValue(() =>
+    buildSummary(Object.values(getServiceOrders$().get() ?? {}), period, new Date()),
+  );
 }
 
 export function useServiceOrder(id: string): ServiceOrder | undefined {

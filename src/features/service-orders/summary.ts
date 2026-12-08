@@ -106,6 +106,12 @@ export function periodLabel(period: Period, now: Date): string {
   return `Semana de ${monday.getDate()} de ${MONTHS[monday.getMonth()]} a ${endText}`;
 }
 
+// Como a tela chama o período anterior na comparação: "+13% que novembro".
+export function previousPeriodName(period: Period, now: Date): string {
+  if (period === 'week') return 'a semana passada';
+  return MONTHS[previousRange(period, now).start.getMonth()];
+}
+
 // ---------- Cálculos ----------
 
 function active(orders: ServiceOrder[]): ServiceOrder[] {
@@ -187,4 +193,34 @@ export function earningsSeries(orders: ServiceOrder[], period: Period, now: Date
       current: start.getTime() === today,
     };
   });
+}
+
+// ---------- Tudo junto, para a tela ----------
+
+export type Summary = {
+  hasOrders: boolean;
+  periodLabel: string;
+  previousPeriodName: string;
+  received: Total;
+  changePercent: number | null; // null: não mostra a comparação
+  toReceive: Total;
+  completed: number;
+  scheduledAhead: number;
+  series: SeriesItem[];
+};
+
+export function buildSummary(orders: ServiceOrder[], period: Period, now: Date): Summary {
+  const received = receivedInPeriod(orders, period, now);
+  const previous = previousPeriodReceived(orders, period, now);
+  return {
+    hasOrders: active(orders).length > 0,
+    periodLabel: periodLabel(period, now),
+    previousPeriodName: previousPeriodName(period, now),
+    received,
+    changePercent: percentChange(received.cents, previous.cents),
+    toReceive: toReceive(orders),
+    completed: completedInPeriod(orders, period, now),
+    scheduledAhead: scheduledAhead(orders, period, now),
+    series: earningsSeries(orders, period, now),
+  };
 }

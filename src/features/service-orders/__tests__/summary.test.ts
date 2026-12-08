@@ -3,10 +3,12 @@
 // Lembrete: no Date, o mês começa em 0 (11 é dezembro).
 import type { ServiceOrder } from '../schema';
 import {
+  buildSummary,
   completedInPeriod,
   earningsSeries,
   percentChange,
   periodLabel,
+  previousPeriodName,
   previousPeriodReceived,
   receivedInPeriod,
   scheduledAhead,
@@ -211,5 +213,33 @@ describe('periodLabel', () => {
     expect(periodLabel('week', new Date(2026, 11, 2))).toBe(
       'Semana de 30 de novembro a 6 de dezembro',
     );
+  });
+});
+
+describe('previousPeriodName', () => {
+  it('nomeia o período da comparação', () => {
+    expect(previousPeriodName('month', now)).toBe('novembro');
+    expect(previousPeriodName('month', new Date(2027, 0, 5))).toBe('dezembro');
+    expect(previousPeriodName('week', now)).toBe('a semana passada');
+  });
+});
+
+describe('buildSummary', () => {
+  it('sem OS, ou só com excluídas, avisa que não há nada', () => {
+    expect(buildSummary([], 'month', now).hasOrders).toBe(false);
+    expect(buildSummary([order({ deleted: true })], 'month', now).hasOrders).toBe(false);
+  });
+
+  it('junta os cálculos e a variação com o período anterior', () => {
+    const orders = [
+      order({ paid_at: at(2026, 11, 2), total_cents: 15000 }),
+      order({ paid_at: at(2026, 10, 2), total_cents: 10000 }),
+    ];
+
+    const summary = buildSummary(orders, 'month', now);
+
+    expect(summary.hasOrders).toBe(true);
+    expect(summary.received).toEqual({ cents: 15000, count: 1 });
+    expect(summary.changePercent).toBe(50);
   });
 });

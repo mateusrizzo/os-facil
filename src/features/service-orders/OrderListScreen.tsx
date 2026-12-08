@@ -1,4 +1,4 @@
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { confirmSignOut, signOut } from '../auth/signOut';
 import { useIsOnline } from '../sync/network';
 import { SyncBanner } from '../sync/SyncBanner';
 import { OrderCard } from './components/OrderCard';
+import { SummaryButton } from './components/SummaryButton';
 import { FILTER_LABELS, type Filter } from './filters';
 import * as serviceOrders from './serviceOrders';
 
@@ -20,10 +21,16 @@ const FILTERS = Object.keys(FILTER_LABELS) as Filter[];
 export function OrderListScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  // O filtro fica no parâmetro da rota (?filter=toReceive), e não num useState.
+  // Assim o Resumo consegue voltar para a lista já com o filtro "A receber".
+  const params = useLocalSearchParams<{ filter?: string }>();
+  const filter: Filter =
+    params.filter !== undefined && params.filter in FILTER_LABELS ? (params.filter as Filter) : 'all';
+  const setFilter = (f: Filter) => router.setParams({ filter: f });
 
   const orders = serviceOrders.useServiceOrders({ filter, query });
   const allOrders = serviceOrders.useServiceOrders({ filter: 'all', query: '' });
@@ -88,7 +95,10 @@ export function OrderListScreen() {
         options={{
           title: 'Ordens de serviço',
           headerRight: () => (
-            <Button variant="text" label="Sair" onPress={handleSignOut} loading={signingOut} />
+            <View style={styles.headerActions}>
+              <SummaryButton onPress={() => router.push('/summary')} />
+              <Button variant="text" label="Sair" onPress={handleSignOut} loading={signingOut} />
+            </View>
           ),
         }}
       />
@@ -179,6 +189,7 @@ const FAB_SPACE = touchMin + spacing.xl * 2;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  headerActions: { flexDirection: 'row', alignItems: 'center' },
   top: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   filtersScroll: { flexGrow: 0 },
   filters: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },

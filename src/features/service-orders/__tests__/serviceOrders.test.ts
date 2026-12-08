@@ -61,6 +61,19 @@ describe('módulo serviceOrders', () => {
     });
   });
 
+  // Uma edição com vários campos tem que virar uma mudança só. Com várias, o
+  // Legend-State deixa todas menos uma presas como pendência ("Não enviada").
+  it('edita vários campos numa mudança só', () => {
+    const id = serviceOrders.create({ ...input, status: 'scheduled' });
+    const changeCounts: number[] = [];
+    const stop = mockStore$.onChange(({ changes }) => changeCounts.push(changes.length));
+
+    serviceOrders.update(id, { ...input, client_name: 'João Souza', total_cents: 20000 });
+    stop();
+
+    expect(changeCounts).toEqual([1]);
+  });
+
   it('exclui tirando da lista', () => {
     const id = serviceOrders.create(input);
 

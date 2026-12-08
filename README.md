@@ -111,6 +111,7 @@ npx eas-cli build --profile preview --platform android
 - **Tempo de envio:** quando a conexão volta, o reenvio das alterações pendentes depende das novas tentativas do Legend-State e leva até uns 30 segundos. Nos testes no emulador levou entre 6 e 10 segundos.
 - **Legend-State v3 ainda é beta.** Por isso a versão está fixada, assim como a do `supabase-js` (a opção `userStorage` é experimental) e a do MMKV.
 - **Selo "Não enviada":** a lista de pendências do Legend-State não é observável, e ele registra a pendência no tick seguinte à escrita. O app relê as pendências com um `setTimeout(0)` depois de cada escrita. Se uma versão nova da lib mudar esse momento, o selo pode deixar de aparecer, por isso a versão está fixada.
+- **Edição gravada inteira:** nesta versão do Legend-State, quando uma escrita muda dois ou mais campos da mesma OS, o envio funciona, mas só um dos campos sai da lista de pendências e os outros ficam como "Não enviada" para sempre. Por isso o módulo `serviceOrders` grava a edição com um único `set` da OS inteira, que vira uma mudança só. Há um teste que garante isso.
 - **Erro de envio:** com o aparelho online, se o servidor recusar uma alteração, o banner avisa "Não foi possível enviar" e o app continua tentando. O aviso some quando a pendência é enviada.
 - **Arquivo vazio sem criptografia:** o plugin MMKV do Legend-State cria uma instância padrão (`obsPersist`) sem criptografia. Ela fica vazia, porque o app passa a própria configuração cifrada, mas existe no aparelho.
 

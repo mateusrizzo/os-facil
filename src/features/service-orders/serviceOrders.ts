@@ -33,18 +33,25 @@ export function create(input: ServiceOrderInput, now: Date = new Date()): string
 // Regra do completed_at na edição:
 // - passou a ser Concluída: a conclusão é agora;
 // - saiu de Concluída: limpa;
-// - continuou Concluída: não mexe no campo, para manter a data original.
+// - continuou Concluída: mantém a data original.
+//
+// A OS é gravada inteira, num set só, e não com assign. Motivo: no
+// Legend-State 3.0.0-beta.48, quando uma escrita muda dois ou mais campos da
+// mesma OS, o envio funciona, mas só um dos campos sai da lista de pendências.
+// Os outros ficam como "Não enviada" para sempre. Com um set só, a edição vira
+// uma única mudança, que é liberada inteira quando o servidor confirma.
 export function update(id: string, input: ServiceOrderInput, now: Date = new Date()): void {
-  const wasDone = getById(id)?.status === 'done';
+  const current = getById(id);
+  if (!current) return;
+
+  const wasDone = current.status === 'done';
   const isDone = input.status === 'done';
 
-  if (isDone && !wasDone) {
-    getServiceOrders$()[id].assign({ ...input, completed_at: now.toISOString() });
-  } else if (!isDone && wasDone) {
-    getServiceOrders$()[id].assign({ ...input, completed_at: null });
-  } else {
-    getServiceOrders$()[id].assign(input);
-  }
+  let completedAt = current.completed_at;
+  if (isDone && !wasDone) completedAt = now.toISOString();
+  if (!isDone && wasDone) completedAt = null;
+
+  getServiceOrders$()[id].set({ ...current, ...input, completed_at: completedAt });
   refreshPendingSoon();
 }
 

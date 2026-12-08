@@ -9,6 +9,7 @@ import { ScreenState } from '../../components/ScreenState';
 import { TextField } from '../../components/TextField';
 import { colors, fabShadow, radius, spacing, touchMin, typography } from '../../theme';
 import { confirmSignOut, signOut } from '../auth/signOut';
+import { useIsOnline } from '../sync/network';
 import { SyncBanner } from '../sync/SyncBanner';
 import { OrderCard } from './components/OrderCard';
 import { FILTER_LABELS, type Filter } from './filters';
@@ -28,7 +29,9 @@ export function OrderListScreen() {
   const allOrders = serviceOrders.useServiceOrders({ filter: 'all', query: '' });
   const pendingIds = serviceOrders.usePendingIds();
   const isFirstLoad = serviceOrders.useIsFirstLoad();
+  const isLocalLoaded = serviceOrders.useIsLocalLoaded();
   const syncError = serviceOrders.useSyncError();
+  const online = useIsOnline();
 
   const hasAnyOrder = allOrders.length > 0;
 
@@ -47,12 +50,17 @@ export function OrderListScreen() {
 
   const openNew = () => router.push('/orders/new');
 
+  // Offline, o primeiro sync não termina. Se o aparelho já leu as OS salvas e
+  // não há nenhuma, mostra o estado vazio para o técnico criar a primeira. O
+  // banner já avisa que está sem internet.
+  const waitingServer = isFirstLoad && !(!online && isLocalLoaded);
+
   // Sem nenhuma OS no aparelho: mostra carregando, erro ou vazio, nesta ordem.
   function renderNoOrders() {
-    if (isFirstLoad && !syncError) {
+    if (waitingServer && !syncError) {
       return <ScreenState kind="loading" message="Carregando suas OS..." />;
     }
-    if (isFirstLoad && syncError) {
+    if (waitingServer && syncError) {
       return (
         <ScreenState
           kind="error"
@@ -86,7 +94,7 @@ export function OrderListScreen() {
       />
 
       <View style={styles.top}>
-        <SyncBanner pendingCount={pendingIds.size} />
+        <SyncBanner pendingCount={pendingIds.size} hasSyncError={syncError !== undefined} />
         {hasAnyOrder ? (
           <TextField
             label="Buscar"

@@ -18,6 +18,14 @@ App Android (React Native com Expo) para eletricistas autônomos registrarem ord
 
 **Solução:** uma lista de ordens de serviço (OS) que funciona offline e sincroniza sozinha. O modelo segue o fluxo real do trabalho: o cliente chama, ele passa um orçamento, o cliente aprova e marca a data, ele executa e recebe, às vezes depois. Por isso **"concluída" e "paga" são informações separadas**, e o filtro **A receber** mostra exatamente o que já foi feito e ainda não foi pago.
 
+**Funcionalidades:**
+
+- Login com sessão salva no aparelho, inclusive para abrir offline.
+- Lista de OS com busca por nome, telefone ou endereço e filtros por status e **A receber**.
+- Criar, editar, marcar como pago e excluir OS, tudo funcionando sem internet.
+- Banner de sincronização e selo "Não enviada" nas OS que ainda não chegaram ao servidor.
+- **Resumo** da semana ou do mês: quanto entrou (com a variação em relação ao período anterior), quanto falta receber, quantas OS foram concluídas, quantas agendadas ainda faltam e um gráfico do recebido por dia ou por mês. É calculado a partir das OS do aparelho, então também funciona offline. O link "N OS sem pagamento" abre a lista já no filtro **A receber**.
+
 ## 2. Como rodar
 
 ### Pré-requisitos
@@ -29,9 +37,10 @@ App Android (React Native com Expo) para eletricistas autônomos registrarem ord
 ### Backend (Supabase)
 
 1. Crie um projeto no Supabase.
-2. No **SQL Editor**, rode os dois arquivos de `supabase/migrations/`, na ordem do nome:
+2. No **SQL Editor**, rode os arquivos de `supabase/migrations/`, na ordem do nome:
    - `20261203000000_service_orders.sql`: tabela, RLS, trigger de datas e constraints.
    - `20261208000000_service_orders_grants.sql`: libera a tabela para o usuário logado. **Sem ela, projetos novos do Supabase respondem "permission denied for table service_orders".**
+   - `20261209000000_service_orders_completed_at.sql`: coluna `completed_at`, usada pelo Resumo. **Sem ela, o servidor recusa as OS enviadas pelo app.**
 3. Em **Authentication → Sign In / Providers → Email**, desligue **Confirm email**. Com a confirmação ligada, o link do e-mail leva para `localhost` e parece que o cadastro quebrou.
 
 ### App
@@ -120,6 +129,7 @@ Uma tabela, `public.service_orders` (veja `supabase/migrations/`):
 | `status` | `text` | `quote` (Orçamento), `scheduled` (Agendada), `done` (Concluída), `canceled` (Cancelada) |
 | `scheduled_at` | `timestamptz` | Data e hora agendadas, opcional |
 | `paid_at` | `timestamptz` | Vazio significa não pago. **A receber** = `done` e `paid_at` vazio. Só OS concluída fica paga: se o status sair de `done`, o app apaga o `paid_at` ao salvar |
+| `completed_at` | `timestamptz` | Quando a OS foi concluída, usada pelo Resumo (o `updated_at` não serve, porque muda a cada edição). Quem preenche é o módulo `serviceOrders`, nunca o formulário: vira a hora atual quando a OS é criada ou editada para `done`, volta a vazio quando sai de `done` e não muda enquanto ela continua `done`. As OS que já estavam concluídas antes da coluna existir receberam o `updated_at` como aproximação, na própria migration |
 | `total_cents` | `integer` | Valor em **centavos**, para não ter erro de arredondamento |
 | `created_at` / `updated_at` | `timestamptz` | Preenchidos pelo banco. Um trigger atualiza `updated_at` a cada mudança, e é por ele que o sync busca só o que mudou |
 | `deleted` | `boolean` | Soft delete. Excluir no app vira `deleted = true` |
@@ -143,7 +153,7 @@ No aparelho, as OS ficam num objeto `{ [id]: OS }` do Legend-State, salvo no MMK
 - **Ativação:** % de novos usuários que criam a primeira OS em até 24 horas.
 - **Retenção:** técnicos ativos na semana, D7 e D30.
 - **Confiabilidade do offline:** % de OS criadas offline, taxa de sucesso do sync e tempo médio que uma alteração fica pendente.
-- **Valor para o técnico:** valor "a receber" que depois foi marcado como pago, ou seja, cobranças que não foram esquecidas.
+- **Valor para o técnico:** valor "a receber" que depois foi marcado como pago, ou seja, cobranças que não foram esquecidas. A tela de **Resumo** é onde o próprio técnico vê esse "a receber" que antes esquecia, com um toque para a lista das OS sem pagamento. Abrir o Resumo e, em seguida, marcar OS como pagas é um bom sinal de que ele está cobrando o que antes ficava para trás.
 - **Para a Gisul:** técnicos com histórico de serviços concluídos são profissionais com reputação comprovada para receber pedidos.
 
 ---

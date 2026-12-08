@@ -5,7 +5,7 @@ App Android (React Native com Expo) para eletricistas autônomos registrarem ord
 | | |
 | --- | --- |
 | **APK** | https://expo.dev/artifacts/eas/Mz0-ogc9vEu9WZSNRCDStzmoHufxL1cAj4svNO67V8w.apk |
-| **Usuário de teste** | E-mail: `USUARIO_DE_TESTE` · Senha: `SENHA_DE_TESTE` (ou crie uma conta pelo próprio app) |
+| **Usuário de teste** | E-mail: `teste@teste.com.br` · Senha: `teste1` (ou crie uma conta pelo próprio app) |
 | **Roteiro de teste offline** | [seção abaixo](#roteiro-de-teste-offline) |
 
 ---

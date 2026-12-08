@@ -1,6 +1,15 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/Button';
@@ -31,6 +40,19 @@ export function OrderListScreen() {
   const filter: Filter =
     params.filter !== undefined && params.filter in FILTER_LABELS ? (params.filter as Filter) : 'all';
   const setFilter = (f: Filter) => router.setParams({ filter: f });
+
+  // Rola a fileira de chips até o filtro selecionado. Sem isso, ao voltar do
+  // Resumo com "A receber", o chip selecionado ficava fora da tela, à direita.
+  // A posição de cada chip é guardada quando ele é desenhado (onLayout).
+  const chipsRef = useRef<ScrollViewInstance>(null);
+  const chipPositions = useRef<Partial<Record<Filter, number>>>({});
+  function scrollToChip(f: Filter) {
+    const x = chipPositions.current[f];
+    if (x !== undefined) {
+      chipsRef.current?.scrollTo({ x: Math.max(0, x - spacing.lg), animated: true });
+    }
+  }
+  useEffect(() => scrollToChip(filter), [filter]);
 
   const orders = serviceOrders.useServiceOrders({ filter, query });
   const allOrders = serviceOrders.useServiceOrders({ filter: 'all', query: '' });
@@ -121,18 +143,23 @@ export function OrderListScreen() {
       {hasAnyOrder ? (
         <>
           <ScrollView
+            ref={chipsRef}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filters}
             style={styles.filtersScroll}
           >
             {FILTERS.map((f) => (
-              <Chip
+              <View
                 key={f}
-                label={FILTER_LABELS[f]}
-                selected={filter === f}
-                onPress={() => setFilter(f)}
-              />
+                onLayout={(event) => {
+                  chipPositions.current[f] = event.nativeEvent.layout.x;
+                  // Na primeira vez que a lista aparece já filtrada.
+                  if (f === filter) scrollToChip(f);
+                }}
+              >
+                <Chip label={FILTER_LABELS[f]} selected={filter === f} onPress={() => setFilter(f)} />
+              </View>
             ))}
           </ScrollView>
 

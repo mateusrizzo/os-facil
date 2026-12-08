@@ -98,6 +98,17 @@ describe('getOrCreateEncryptionKey', () => {
     expect(result.created).toBe(true);
     expect(result.key).toHaveLength(32);
   });
+
+  it('gera uma nova se a leitura do SecureStore falhar, sem derrubar o app', async () => {
+    const { secureKey } = openApp();
+    const SecureStore = jest.requireMock('expo-secure-store') as { getItemAsync: jest.Mock };
+    SecureStore.getItemAsync.mockRejectedValueOnce(new Error('Keystore invalidado'));
+
+    const result = await secureKey.getOrCreateEncryptionKey();
+
+    expect(result.created).toBe(true);
+    expect(mockSecureStore.get(KEY_NAME)).toBe(result.key);
+  });
 });
 
 describe('initStorage', () => {

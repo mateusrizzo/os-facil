@@ -80,6 +80,16 @@ export function getPendingCount(): number {
   return readPendingIds().size;
 }
 
+// Erro da última tentativa de buscar ou enviar (sem internet, servidor fora).
+export function useSyncError(): Error | undefined {
+  return useValue(() => syncState(getServiceOrders$()).error.get());
+}
+
+// Busca o que mudou no servidor. Usado no "puxar para atualizar" e no "Tentar de novo".
+export function refresh(): Promise<void> {
+  return syncState(getServiceOrders$()).sync();
+}
+
 // Primeiro carregamento: true até as OS salvas no aparelho e a primeira resposta
 // do servidor chegarem. Usado pelo estado de "carregando" da lista.
 export function useIsFirstLoad(): boolean {

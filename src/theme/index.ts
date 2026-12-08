@@ -38,6 +38,15 @@ export const radius = {
   full: 999, // chips
 } as const;
 
+/** A única sombra do app: o botão flutuante "Nova OS". */
+export const fabShadow = {
+  elevation: 4,
+  shadowColor: colors.ink,
+  shadowOpacity: 0.2,
+  shadowRadius: 6,
+  shadowOffset: { width: 0, height: 2 },
+} as const;
+
 export const typography = StyleSheet.create({
   titleLg: { fontSize: 24, lineHeight: 32, fontWeight: '600', color: colors.ink },
   title: { fontSize: 20, lineHeight: 28, fontWeight: '600', color: colors.ink },

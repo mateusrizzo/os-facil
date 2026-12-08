@@ -6,7 +6,8 @@ type Props = {
   label: string;
   onPress: () => void;
   // primary: a ação principal da tela (uma só). text: ações secundárias.
-  variant?: 'primary' | 'text';
+  // danger: ação destrutiva secundária, como excluir.
+  variant?: 'primary' | 'text' | 'danger';
   loading?: boolean;
   disabled?: boolean;
   accessibilityHint?: string;
@@ -42,7 +43,12 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={isPrimary ? colors.onPrimary : colors.primary} />
       ) : (
-        <Text style={[typography.button, isPrimary ? styles.primaryLabel : styles.textLabel]}>
+        <Text
+          style={[
+            typography.button,
+            isPrimary ? styles.primaryLabel : variant === 'danger' ? styles.dangerLabel : styles.textLabel,
+          ]}
+        >
           {label}
         </Text>
       )}
@@ -65,4 +71,5 @@ const styles = StyleSheet.create({
   inactive: { opacity: 0.6 },
   primaryLabel: { color: colors.onPrimary },
   textLabel: { color: colors.primary },
+  dangerLabel: { color: colors.danger },
 });

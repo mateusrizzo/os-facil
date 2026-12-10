@@ -36,7 +36,9 @@ export function DateTimeField({ label, value, onChange, error }: Props) {
   return (
     <View style={styles.container}>
       <Text style={typography.label}>{label}</Text>
-      {Platform.OS === 'ios' ? (
+      {/* No iOS, o seletor compacto sempre exibe uma data. Sem valor, mostra o
+          botão "Escolher" para não parecer que já existe um agendamento. */}
+      {Platform.OS === 'ios' && value ? (
         <DateTimePicker
           mode="datetime"
           display="compact"
@@ -47,10 +49,15 @@ export function DateTimeField({ label, value, onChange, error }: Props) {
         />
       ) : (
         <Pressable
-          onPress={() => openAndroidPicker(current, (date) => onChange(date.toISOString()))}
+          onPress={() =>
+            Platform.OS === 'ios'
+              ? // O primeiro toque preenche com agora; daí em diante o seletor nativo aparece.
+                onChange(current.toISOString())
+              : openAndroidPicker(current, (date) => onChange(date.toISOString()))
+          }
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${value ? formatDateTime(value) : 'sem data'}`}
-          accessibilityHint="Abre o calendário"
+          accessibilityHint={Platform.OS === 'ios' ? 'Preenche com a data de agora' : 'Abre o calendário'}
           style={[styles.input, error ? styles.inputError : null]}
         >
           <Text style={[typography.body, !value && styles.placeholder]}>

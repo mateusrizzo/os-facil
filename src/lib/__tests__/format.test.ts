@@ -1,4 +1,4 @@
-import { formatCents, MAX_CENTS, parseMoneyToCents } from '../money';
+import { formatCents, formatShortCents, MAX_CENTS, parseMoneyToCents } from '../money';
 import { formatPhone, normalizePhone } from '../phone';
 import { normalizeText } from '../text';
 
@@ -40,6 +40,20 @@ describe('formatCents', () => {
 
   it('faz o caminho inverso do parse', () => {
     expect(parseMoneyToCents(formatCents(987654))).toBe(987654);
+  });
+});
+
+describe('formatShortCents', () => {
+  it.each([
+    [0, '0'],
+    [85_000, '850'],
+    [99_949, '999'],
+    [100_000, '1 mil'],
+    [430_000, '4,3 mil'],
+    [1_255_000, '12,6 mil'],
+    [120_000_000, '1,2 mi'],
+  ])('%i centavos vira "%s"', (cents, text) => {
+    expect(formatShortCents(cents)).toBe(text);
   });
 });
 

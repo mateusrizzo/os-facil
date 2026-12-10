@@ -37,6 +37,12 @@ describe('parseForm', () => {
     expect(result.ok && result.input.paid_at).toBe('2026-12-11T10:00:00.000Z');
   });
 
+  it('apaga o pagamento quando o status sai de Concluída', () => {
+    const result = parseForm({ ...filled, status: 'scheduled' }, '2026-12-11T10:00:00.000Z');
+
+    expect(result.ok && result.input.paid_at).toBeNull();
+  });
+
   it('formulário vazio aponta o que falta em cada campo', () => {
     const result = parseForm(EMPTY_FORM, null);
 

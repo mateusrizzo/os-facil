@@ -19,6 +19,7 @@ export type Database = {
           address: string
           client_name: string
           client_phone: string | null
+          completed_at: string | null
           created_at: string
           deleted: boolean
           description: string
@@ -35,6 +36,7 @@ export type Database = {
           address: string
           client_name: string
           client_phone?: string | null
+          completed_at?: string | null
           created_at?: string
           deleted?: boolean
           description?: string
@@ -50,6 +52,7 @@ export type Database = {
           address?: string
           client_name?: string
           client_phone?: string | null
+          completed_at?: string | null
           created_at?: string
           deleted?: boolean
           description?: string

@@ -27,3 +27,25 @@ export function formatCents(cents: number): string {
   const centavos = String(cents % 100).padStart(2, '0');
   return `R$ ${reais},${centavos}`;
 }
+
+// Valor curto para caber em cima das barras do gráfico, sem centavos:
+// 85000 vira "850", 430000 vira "4,3 mil", 120000000 vira "1,2 mi".
+export function formatShortCents(cents: number): string {
+  const reais = Math.round(cents / 100);
+  if (reais < 1000) {
+    return String(reais);
+  }
+  // Em décimos de mil: 4300 reais são 43 décimos, que viram "4,3".
+  const thousandTenths = Math.round(reais / 100);
+  if (thousandTenths < 10_000) {
+    return `${withOneDecimal(thousandTenths)} mil`;
+  }
+  return `${withOneDecimal(Math.round(reais / 100_000))} mi`;
+}
+
+// 43 vira "4,3"; 40 vira "4" (sem ",0").
+function withOneDecimal(tenths: number): string {
+  const whole = Math.floor(tenths / 10);
+  const decimal = tenths % 10;
+  return decimal === 0 ? String(whole) : `${whole},${decimal}`;
+}

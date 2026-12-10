@@ -1,6 +1,15 @@
-import { Stack, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import {
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/Button';
@@ -9,8 +18,10 @@ import { ScreenState } from '../../components/ScreenState';
 import { TextField } from '../../components/TextField';
 import { colors, fabShadow, radius, spacing, touchMin, typography } from '../../theme';
 import { confirmSignOut, signOut } from '../auth/signOut';
+import { useIsOnline } from '../sync/network';
 import { SyncBanner } from '../sync/SyncBanner';
 import { OrderCard } from './components/OrderCard';
+import { SummaryButton } from './components/SummaryButton';
 import { FILTER_LABELS, type Filter } from './filters';
 import * as serviceOrders from './serviceOrders';
 
@@ -19,16 +30,37 @@ const FILTERS = Object.keys(FILTER_LABELS) as Filter[];
 export function OrderListScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  // O filtro fica no parâmetro da rota (?filter=toReceive), e não num useState.
+  // Assim o Resumo consegue voltar para a lista já com o filtro "A receber".
+  const params = useLocalSearchParams<{ filter?: string }>();
+  const filter: Filter =
+    params.filter !== undefined && params.filter in FILTER_LABELS ? (params.filter as Filter) : 'all';
+  const setFilter = (f: Filter) => router.setParams({ filter: f });
+
+  // Rola a fileira de chips até o filtro selecionado. Sem isso, ao voltar do
+  // Resumo com "A receber", o chip selecionado ficava fora da tela, à direita.
+  // A posição de cada chip é guardada quando ele é desenhado (onLayout).
+  const chipsRef = useRef<ScrollViewInstance>(null);
+  const chipPositions = useRef<Partial<Record<Filter, number>>>({});
+  function scrollToChip(f: Filter) {
+    const x = chipPositions.current[f];
+    if (x !== undefined) {
+      chipsRef.current?.scrollTo({ x: Math.max(0, x - spacing.lg), animated: true });
+    }
+  }
+  useEffect(() => scrollToChip(filter), [filter]);
 
   const orders = serviceOrders.useServiceOrders({ filter, query });
   const allOrders = serviceOrders.useServiceOrders({ filter: 'all', query: '' });
   const pendingIds = serviceOrders.usePendingIds();
   const isFirstLoad = serviceOrders.useIsFirstLoad();
+  const isLocalLoaded = serviceOrders.useIsLocalLoaded();
   const syncError = serviceOrders.useSyncError();
+  const online = useIsOnline();
 
   const hasAnyOrder = allOrders.length > 0;
 
@@ -47,12 +79,17 @@ export function OrderListScreen() {
 
   const openNew = () => router.push('/orders/new');
 
+  // Offline, o primeiro sync não termina. Se o aparelho já leu as OS salvas e
+  // não há nenhuma, mostra o estado vazio para o técnico criar a primeira. O
+  // banner já avisa que está sem internet.
+  const waitingServer = isFirstLoad && !(!online && isLocalLoaded);
+
   // Sem nenhuma OS no aparelho: mostra carregando, erro ou vazio, nesta ordem.
   function renderNoOrders() {
-    if (isFirstLoad && !syncError) {
+    if (waitingServer && !syncError) {
       return <ScreenState kind="loading" message="Carregando suas OS..." />;
     }
-    if (isFirstLoad && syncError) {
+    if (waitingServer && syncError) {
       return (
         <ScreenState
           kind="error"
@@ -80,13 +117,16 @@ export function OrderListScreen() {
         options={{
           title: 'Ordens de serviço',
           headerRight: () => (
-            <Button variant="text" label="Sair" onPress={handleSignOut} loading={signingOut} />
+            <View style={styles.headerActions}>
+              <SummaryButton onPress={() => router.push('/summary')} />
+              <Button variant="text" label="Sair" onPress={handleSignOut} loading={signingOut} />
+            </View>
           ),
         }}
       />
 
       <View style={styles.top}>
-        <SyncBanner pendingCount={pendingIds.size} />
+        <SyncBanner pendingCount={pendingIds.size} hasSyncError={syncError !== undefined} />
         {hasAnyOrder ? (
           <TextField
             label="Buscar"
@@ -103,18 +143,23 @@ export function OrderListScreen() {
       {hasAnyOrder ? (
         <>
           <ScrollView
+            ref={chipsRef}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filters}
             style={styles.filtersScroll}
           >
             {FILTERS.map((f) => (
-              <Chip
+              <View
                 key={f}
-                label={FILTER_LABELS[f]}
-                selected={filter === f}
-                onPress={() => setFilter(f)}
-              />
+                onLayout={(event) => {
+                  chipPositions.current[f] = event.nativeEvent.layout.x;
+                  // Na primeira vez que a lista aparece já filtrada.
+                  if (f === filter) scrollToChip(f);
+                }}
+              >
+                <Chip label={FILTER_LABELS[f]} selected={filter === f} onPress={() => setFilter(f)} />
+              </View>
             ))}
           </ScrollView>
 
@@ -171,6 +216,7 @@ const FAB_SPACE = touchMin + spacing.xl * 2;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  headerActions: { flexDirection: 'row', alignItems: 'center' },
   top: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   filtersScroll: { flexGrow: 0 },
   filters: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },

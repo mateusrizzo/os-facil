@@ -46,9 +46,15 @@ export type ServiceOrderInput = z.infer<typeof serviceOrderSchema>;
 // A OS como fica no estado local. Os campos opcionais são preenchidos pelo
 // servidor no primeiro sync: enquanto created_at estiver vazio, o Legend-State
 // sabe que a OS ainda precisa ser criada (insert) e não atualizada.
+//
+// completed_at (ISO ou null, como o paid_at) fica fora do serviceOrderSchema
+// porque o formulário não mostra nem envia esse campo: quem preenche é o
+// módulo serviceOrders, conforme o status. É opcional porque OS salvas no
+// aparelho antes da coluna existir podem ainda não ter o campo.
 export type ServiceOrder = ServiceOrderInput & {
   id: string;
   deleted: boolean;
+  completed_at?: string | null;
   user_id?: string;
   created_at?: string;
   updated_at?: string;

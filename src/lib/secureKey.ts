@@ -29,10 +29,21 @@ export function isValidKey(key: string | null): key is string {
   return key !== null && key.length === KEY_LENGTH;
 }
 
+// Lê a chave guardada. Se a leitura falhar (no Android, o Keystore pode ser
+// invalidado), trata como chave perdida em vez de derrubar o app: o initStorage
+// já sabe limpar os dados e recomeçar.
+async function readStoredKey(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(KEY_NAME, SECURE_STORE_OPTIONS);
+  } catch {
+    return null;
+  }
+}
+
 // Lê a chave de criptografia do MMKV. Na primeira vez (ou se a guardada estiver
-// corrompida), gera uma nova e guarda no SecureStore.
+// corrompida ou ilegível), gera uma nova e guarda no SecureStore.
 export async function getOrCreateEncryptionKey(): Promise<EncryptionKey> {
-  const stored = await SecureStore.getItemAsync(KEY_NAME, SECURE_STORE_OPTIONS);
+  const stored = await readStoredKey();
   if (isValidKey(stored)) {
     return { key: stored, created: false };
   }

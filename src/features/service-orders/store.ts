@@ -42,7 +42,9 @@ function createStore(): ServiceOrdersStore {
   );
   // O tipo gerado do banco tem status como string e datas obrigatórias. O tipo
   // local (ServiceOrder) é mais preciso: status do enum e datas opcionais até o
-  // primeiro sync.
+  // primeiro sync. Os dois tipos não se encaixam direto, por isso o cast passa
+  // por unknown. O preço: o TypeScript para de comparar o banco com o tipo
+  // local. Quem garante que eles batem é o schema zod, igual às constraints.
   return store$ as unknown as ServiceOrdersStore;
 }
 

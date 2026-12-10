@@ -6,6 +6,7 @@ import * as Crypto from 'expo-crypto';
 import { pendingIdsFrom, selectOrders, type Filter } from './filters';
 import type { ServiceOrder, ServiceOrderInput } from './schema';
 import { getServiceOrders$ } from './store';
+import { buildSummary, type Period, type Summary } from './summary';
 
 // getPendingChanges não é observável, e o Legend-State registra a pendência num
 // setTimeout logo depois da escrita. Offline, nada observável muda depois disso.
@@ -20,15 +21,37 @@ function refreshPendingSoon() {
 // Tudo é gravado no estado local na hora. O envio ao Supabase acontece por baixo.
 
 // Cria a OS e devolve o id (gerado no app, então funciona offline).
-export function create(input: ServiceOrderInput): string {
+// Se já nasce concluída, a conclusão é agora.
+export function create(input: ServiceOrderInput, now: Date = new Date()): string {
   const id = Crypto.randomUUID();
-  getServiceOrders$()[id].set({ ...input, id, deleted: false });
+  const completedAt = input.status === 'done' ? now.toISOString() : null;
+  getServiceOrders$()[id].set({ ...input, id, deleted: false, completed_at: completedAt });
   refreshPendingSoon();
   return id;
 }
 
-export function update(id: string, input: ServiceOrderInput): void {
-  getServiceOrders$()[id].assign(input);
+// Regra do completed_at na edição:
+// - passou a ser Concluída: a conclusão é agora;
+// - saiu de Concluída: limpa;
+// - continuou Concluída: mantém a data original.
+//
+// A OS é gravada inteira, num set só, e não com assign. Motivo: no
+// Legend-State 3.0.0-beta.48, quando uma escrita muda dois ou mais campos da
+// mesma OS, o envio funciona, mas só um dos campos sai da lista de pendências.
+// Os outros ficam como "Não enviada" para sempre. Com um set só, a edição vira
+// uma única mudança, que é liberada inteira quando o servidor confirma.
+export function update(id: string, input: ServiceOrderInput, now: Date = new Date()): void {
+  const current = getById(id);
+  if (!current) return;
+
+  const wasDone = current.status === 'done';
+  const isDone = input.status === 'done';
+
+  let completedAt = current.completed_at;
+  if (isDone && !wasDone) completedAt = now.toISOString();
+  if (!isDone && wasDone) completedAt = null;
+
+  getServiceOrders$()[id].set({ ...current, ...input, completed_at: completedAt });
   refreshPendingSoon();
 }
 
@@ -52,6 +75,14 @@ export function getById(id: string): ServiceOrder | undefined {
 // Lista para a tela, já filtrada, buscada e ordenada. Atualiza sozinha.
 export function useServiceOrders({ filter, query }: { filter: Filter; query: string }) {
   return useValue(() => selectOrders(getServiceOrders$().get() ?? {}, filter, query));
+}
+
+// Números da tela de Resumo, calculados das OS do aparelho (funciona offline).
+// Recalcula quando qualquer OS muda. O "agora" é lido a cada cálculo.
+export function useSummary(period: Period): Summary {
+  return useValue(() =>
+    buildSummary(Object.values(getServiceOrders$().get() ?? {}), period, new Date()),
+  );
 }
 
 export function useServiceOrder(id: string): ServiceOrder | undefined {
@@ -94,4 +125,10 @@ export function refresh(): Promise<void> {
 // do servidor chegarem. Usado pelo estado de "carregando" da lista.
 export function useIsFirstLoad(): boolean {
   return useValue(() => !syncState(getServiceOrders$()).isLoaded.get());
+}
+
+// true quando as OS salvas no aparelho já foram lidas, mesmo sem resposta do
+// servidor. Offline, é o máximo que dá para esperar.
+export function useIsLocalLoaded(): boolean {
+  return useValue(() => syncState(getServiceOrders$()).isPersistLoaded.get());
 }

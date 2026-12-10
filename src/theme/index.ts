@@ -19,6 +19,7 @@ export const colors = {
   warning: '#8A5300',
   danger: '#B3261E',
   onPrimary: '#FFFFFF',
+  chartMuted: '#C9D7EB', // barras do gráfico fora do período atual
 } as const;
 
 export const spacing = {
@@ -38,6 +39,15 @@ export const radius = {
   full: 999, // chips
 } as const;
 
+/** Medidas do gráfico de barras do Resumo. */
+export const chart = {
+  height: 176, // área das barras, com o valor em cima
+  barMaxHeight: 140, // altura da maior barra
+  barMaxWidth: 36,
+  barRadius: 6, // cantos de cima da barra
+  emptyBarHeight: 2, // barra de valor zero, só um traço sobre a linha de base
+} as const;
+
 /** A única sombra do app: o botão flutuante "Nova OS". */
 export const fabShadow = {
   elevation: 4,
@@ -55,4 +65,7 @@ export const typography = StyleSheet.create({
   button: { fontSize: 16, lineHeight: 24, fontWeight: '600' },
   label: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.ink },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400', color: colors.inkMuted },
+  // Só para o valor curto em cima das barras do gráfico, onde o espaço é pouco.
+  // Não é texto de leitura: o leitor de tela lê os valores completos.
+  chartValue: { fontSize: 11, lineHeight: 14, fontWeight: '600', color: colors.inkMuted },
 });

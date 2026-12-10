@@ -4,7 +4,6 @@ import { colors, radius, spacing, touchMin, typography } from '../theme';
 
 type Props = Omit<TextInputProps, 'style'> & {
   label: string;
-  // Mensagem abaixo do campo, dizendo como corrigir.
   error?: string;
 };
 

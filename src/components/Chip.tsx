@@ -6,11 +6,9 @@ type Props = {
   label: string;
   selected: boolean;
   onPress: () => void;
-  // Ponto colorido antes do texto (status). O texto sempre aparece: cor nunca sozinha.
   dotColor?: string;
 };
 
-// Chip selecionável, usado nos filtros da lista e no status do formulário.
 export function Chip({ label, selected, onPress, dotColor }: Props) {
   return (
     <Pressable
@@ -52,6 +50,5 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.primarySubtle },
   selectedLabel: { color: colors.onPrimary },
   dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2 },
-  // Contorno branco para o ponto aparecer sobre o fundo azul do chip selecionado.
   dotOnSelected: { borderWidth: 1, borderColor: colors.onPrimary },
 });

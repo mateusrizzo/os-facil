@@ -1,6 +1,5 @@
 import { colors } from '..';
 
-// Garante que mudanças na paleta não quebrem a legibilidade em campo (WCAG AA).
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;

@@ -7,13 +7,11 @@ import { Button } from './Button';
 
 type Props = {
   label: string;
-  // Data em ISO, ou null quando não há data.
   value: string | null;
   onChange: (value: string | null) => void;
   error?: string;
 };
 
-// No Android, o seletor nativo escolhe data e hora em dois passos.
 function openAndroidPicker(current: Date, onPick: (date: Date) => void) {
   DateTimePickerAndroid.open({
     mode: 'date',
@@ -29,7 +27,6 @@ function openAndroidPicker(current: Date, onPick: (date: Date) => void) {
   });
 }
 
-// Campo de data e hora com opção de limpar ("Sem data").
 export function DateTimeField({ label, value, onChange, error }: Props) {
   const current = value ? new Date(value) : new Date();
 
@@ -51,8 +48,7 @@ export function DateTimeField({ label, value, onChange, error }: Props) {
         <Pressable
           onPress={() =>
             Platform.OS === 'ios'
-              ? // O primeiro toque preenche com agora; daí em diante o seletor nativo aparece.
-                onChange(current.toISOString())
+              ? onChange(current.toISOString())
               : openAndroidPicker(current, (date) => onChange(date.toISOString()))
           }
           accessibilityRole="button"

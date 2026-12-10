@@ -2,8 +2,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, radius, spacing, touchMin } from '../../../theme';
 
-// Botão de ícone do cabeçalho da lista que abre o Resumo. O ícone (três
-// barras de um gráfico) é feito com Views, sem biblioteca de ícones.
 export function SummaryButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable

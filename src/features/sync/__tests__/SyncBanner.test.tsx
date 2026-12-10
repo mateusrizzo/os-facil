@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react-native';
 import { isOnline$ } from '../network';
 import { SyncBanner } from '../SyncBanner';
 
-// O banner só lê isOnline$; a store das OS não é usada aqui.
 jest.mock('../../service-orders/store', () => ({ getServiceOrders$: jest.fn() }));
 
 beforeEach(() => {

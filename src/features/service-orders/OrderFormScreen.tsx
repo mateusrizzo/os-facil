@@ -24,7 +24,6 @@ import { EMPTY_FORM, formFromOrder, parseForm, type FormErrors, type FormValues 
 import { STATUS_LABELS, STATUSES } from './schema';
 import * as serviceOrders from './serviceOrders';
 
-// Mesma tela para criar (sem id) e editar (com id).
 export function OrderFormScreen({ id }: { id?: string }) {
   const order = serviceOrders.useServiceOrder(id ?? '');
   const isEditing = id !== undefined;
@@ -32,7 +31,6 @@ export function OrderFormScreen({ id }: { id?: string }) {
   if (isEditing && !order) {
     return <OrderNotFound />;
   }
-  // key: se a OS mudar de id, o formulário começa do zero.
   return <OrderForm key={id ?? 'new'} id={id} initial={order ? formFromOrder(order) : EMPTY_FORM} />;
 }
 
@@ -59,7 +57,6 @@ function OrderForm({ id, initial }: { id?: string; initial: FormValues }) {
   const [values, setValues] = useState<FormValues>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
 
-  // Atualiza um campo e apaga o erro dele, porque o usuário já está corrigindo.
   function setField<K extends keyof FormValues>(field: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));

@@ -13,7 +13,6 @@ const PERIODS: { id: Period; label: string }[] = [
   { id: 'month', label: 'Mês' },
 ];
 
-// "1 pagamento", "3 pagamentos". Serve para as outras contagens também.
 function plural(count: number, singular: string, pluralText: string): string {
   return `${count} ${count === 1 ? singular : pluralText}`;
 }
@@ -38,7 +37,6 @@ export function SummaryScreen() {
     );
   }
 
-  // Com o período anterior zerado não há comparação: mostra a quantidade.
   const receivedCaption =
     summary.changePercent === null
       ? plural(summary.received.count, 'pagamento', 'pagamentos')
@@ -48,7 +46,6 @@ export function SummaryScreen() {
     period === 'month' ? 'até o fim do mês' : 'até domingo'
   }`;
 
-  // Volta para a lista, que já estava embaixo desta tela, com o filtro aplicado.
   const openToReceive = () =>
     router.dismissTo({ pathname: '/', params: { filter: 'toReceive' } });
 
@@ -131,13 +128,9 @@ export function SummaryScreen() {
   );
 }
 
-// Gráfico de barras feito com Views. A altura de cada barra é proporcional ao
-// maior valor da série. O período atual fica em primary.
 function BarChart({ items, title }: { items: SeriesItem[]; title: string }) {
   const max = Math.max(...items.map((item) => item.cents));
 
-  // O leitor de tela lê o gráfico inteiro de uma vez, com os valores completos.
-  // "accessible" agrupa tudo num elemento só, em vez de ler barra por barra.
   const accessibilityLabel = `${title}: ${items
     .map((item) => `${item.fullLabel} ${formatCents(item.cents)}`)
     .join(', ')}`;
@@ -146,7 +139,6 @@ function BarChart({ items, title }: { items: SeriesItem[]; title: string }) {
     <View accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <View style={styles.bars}>
         {items.map((item) => {
-          // Sem nenhum pagamento na série, max é 0: todas as barras ficam vazias.
           const height =
             item.cents === 0 ? chart.emptyBarHeight : Math.round((item.cents / max) * chart.barMaxHeight);
           return (

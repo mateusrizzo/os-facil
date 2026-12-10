@@ -1,5 +1,3 @@
-// Testa as operações do módulo sobre um observable comum, sem sync: o envio ao
-// Supabase é responsabilidade do Legend-State e fica no roteiro manual.
 import { observable } from '@legendapp/state';
 
 import { selectOrders } from '../filters';
@@ -61,8 +59,7 @@ describe('módulo serviceOrders', () => {
     });
   });
 
-  // Uma edição com vários campos tem que virar uma mudança só. Com várias, o
-  // Legend-State deixa todas menos uma presas como pendência ("Não enviada").
+  // Ver o comentário de update(): uma edição tem que virar uma mudança só.
   it('edita vários campos numa mudança só', () => {
     const id = serviceOrders.create({ ...input, status: 'scheduled' });
     const changeCounts: number[] = [];

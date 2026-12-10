@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, typography } from '../theme';
 
-// Aviso discreto no topo da tela. Lido pelo leitor de tela quando muda.
 export function Banner({ message }: { message: string }) {
   return (
     <View style={styles.banner} accessibilityRole="alert" accessibilityLiveRegion="polite">

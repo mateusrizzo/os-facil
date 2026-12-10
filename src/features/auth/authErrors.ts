@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Validação antes de chamar o servidor.
 export const credentialsSchema = z.object({
   email: z.email('Digite um e-mail válido, como nome@exemplo.com.'),
   password: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres.'),
@@ -8,10 +7,8 @@ export const credentialsSchema = z.object({
 
 export type Credentials = z.infer<typeof credentialsSchema>;
 
-// O que importa do erro do Supabase Auth para escolher a mensagem.
 type AuthErrorLike = { code?: string; name?: string; status?: number };
 
-// Traduz o erro do Supabase Auth para uma mensagem em português que diga o que fazer.
 export function authErrorMessage(error: AuthErrorLike): string {
   // Sem conexão: o supabase-js usa AuthRetryableFetchError com status 0.
   if (error.name === 'AuthRetryableFetchError' || error.status === 0) {

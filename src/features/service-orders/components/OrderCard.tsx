@@ -13,12 +13,10 @@ type Props = {
   onPress: () => void;
 };
 
-// Card da lista. Tocar abre direto a edição (não há tela de detalhe).
 export function OrderCard({ order, pending, onPress }: Props) {
   const statusLabel = STATUS_LABELS[order.status];
   const payment = order.status === 'done' ? (isToReceive(order) ? 'A receber' : 'Pago') : null;
 
-  // Resumo lido pelo leitor de tela em uma frase só.
   const summary = [
     order.client_name,
     formatCents(order.total_cents),

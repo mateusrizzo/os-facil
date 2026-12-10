@@ -18,16 +18,13 @@ const secureStoreOptions: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
 };
 
-// Guarda só os tokens (access e refresh), no Keychain ou Keystore.
 const tokenStorage: SupportedStorage = {
   getItem: (name) => SecureStore.getItemAsync(name, secureStoreOptions),
   setItem: (name, value) => SecureStore.setItemAsync(name, value, secureStoreOptions),
   removeItem: (name) => SecureStore.deleteItemAsync(name, secureStoreOptions),
 };
 
-// Guarda o objeto do usuário no MMKV cifrado. Fica fora do SecureStore porque é
-// maior que o limite de cerca de 2KB por item do Keychain no iOS.
-// Espera o MMKV abrir, porque o cliente lê a sessão assim que é criado.
+// O usuário vai no MMKV cifrado: passa do limite de ~2KB do Keychain no iOS.
 const userStorage: SupportedStorage = {
   getItem: async (name) => {
     await storageReady;
@@ -53,8 +50,7 @@ export const supabase = createClient<Database>(url, key, {
   },
 });
 
-// Fora do navegador o supabase-js renova o token o tempo todo. Pausa com o app
-// em segundo plano e volta quando ele reabre, como recomenda a doc do Supabase.
+// Pausa a renovação do token em segundo plano, como recomenda a doc do Supabase.
 AppState.addEventListener('change', (state) => {
   if (state === 'active') {
     supabase.auth.startAutoRefresh();

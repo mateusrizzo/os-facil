@@ -34,16 +34,12 @@ export function OrderListScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
-  // O filtro fica no parâmetro da rota (?filter=toReceive), e não num useState.
-  // Assim o Resumo consegue voltar para a lista já com o filtro "A receber".
+  // Filtro na rota, e não num useState, para o Resumo abrir a lista já filtrada.
   const params = useLocalSearchParams<{ filter?: string }>();
   const filter: Filter =
     params.filter !== undefined && params.filter in FILTER_LABELS ? (params.filter as Filter) : 'all';
   const setFilter = (f: Filter) => router.setParams({ filter: f });
 
-  // Rola a fileira de chips até o filtro selecionado. Sem isso, ao voltar do
-  // Resumo com "A receber", o chip selecionado ficava fora da tela, à direita.
-  // A posição de cada chip é guardada quando ele é desenhado (onLayout).
   const chipsRef = useRef<ScrollViewInstance>(null);
   const chipPositions = useRef<Partial<Record<Filter, number>>>({});
   function scrollToChip(f: Filter) {
@@ -74,17 +70,13 @@ export function OrderListScreen() {
     if (!(await confirmSignOut())) return;
     setSigningOut(true);
     await signOut();
-    // Sem sessão, o guard do layout raiz mostra o login.
   }
 
   const openNew = () => router.push('/orders/new');
 
-  // Offline, o primeiro sync não termina. Se o aparelho já leu as OS salvas e
-  // não há nenhuma, mostra o estado vazio para o técnico criar a primeira. O
-  // banner já avisa que está sem internet.
+  // Offline, o primeiro sync não termina: basta ter lido as OS do aparelho.
   const waitingServer = isFirstLoad && !(!online && isLocalLoaded);
 
-  // Sem nenhuma OS no aparelho: mostra carregando, erro ou vazio, nesta ordem.
   function renderNoOrders() {
     if (waitingServer && !syncError) {
       return <ScreenState kind="loading" message="Carregando suas OS..." />;
@@ -154,7 +146,6 @@ export function OrderListScreen() {
                 key={f}
                 onLayout={(event) => {
                   chipPositions.current[f] = event.nativeEvent.layout.x;
-                  // Na primeira vez que a lista aparece já filtrada.
                   if (f === filter) scrollToChip(f);
                 }}
               >
@@ -211,7 +202,6 @@ export function OrderListScreen() {
   );
 }
 
-// Espaço no fim da lista para o último card não ficar embaixo do botão flutuante.
 const FAB_SPACE = touchMin + spacing.xl * 2;
 
 const styles = StyleSheet.create({

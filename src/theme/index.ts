@@ -1,8 +1,3 @@
-/**
- * Tokens do design system OS Fácil.
- * Fonte: https://claude.ai/artifact/RhLJAYykS6SUqxGSBYbMMY
- * Nenhuma cor, tamanho ou espaçamento fica solto nos componentes: tudo vem daqui.
- */
 import { StyleSheet } from 'react-native';
 
 export const colors = {
@@ -19,36 +14,33 @@ export const colors = {
   warning: '#8A5300',
   danger: '#B3261E',
   onPrimary: '#FFFFFF',
-  chartMuted: '#C9D7EB', // barras do gráfico fora do período atual
+  chartMuted: '#C9D7EB',
 } as const;
 
 export const spacing = {
-  xs: 4, // space-1: rótulo e campo, ícone e texto
-  sm: 8, // space-2: entre chips, linhas do card
-  md: 12, // space-3: entre cards
-  lg: 16, // space-4: margem da tela, padding do card
-  xl: 24, // space-6: entre grupos e seções
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
 } as const;
 
-/** Altura e largura mínimas de qualquer área tocável. */
 export const touchMin = 48;
 
 export const radius = {
-  sm: 8, // campos, banners
-  md: 12, // botões, cards
-  full: 999, // chips
+  sm: 8,
+  md: 12,
+  full: 999,
 } as const;
 
-/** Medidas do gráfico de barras do Resumo. */
 export const chart = {
-  height: 176, // área das barras, com o valor em cima
-  barMaxHeight: 140, // altura da maior barra
+  height: 176,
+  barMaxHeight: 140,
   barMaxWidth: 36,
-  barRadius: 6, // cantos de cima da barra
-  emptyBarHeight: 2, // barra de valor zero, só um traço sobre a linha de base
+  barRadius: 6,
+  emptyBarHeight: 2,
 } as const;
 
-/** A única sombra do app: o botão flutuante "Nova OS". */
 export const fabShadow = {
   elevation: 4,
   shadowColor: colors.ink,
@@ -65,7 +57,5 @@ export const typography = StyleSheet.create({
   button: { fontSize: 16, lineHeight: 24, fontWeight: '600' },
   label: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.ink },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400', color: colors.inkMuted },
-  // Só para o valor curto em cima das barras do gráfico, onde o espaço é pouco.
-  // Não é texto de leitura: o leitor de tela lê os valores completos.
   chartValue: { fontSize: 11, lineHeight: 14, fontWeight: '600', color: colors.inkMuted },
 });

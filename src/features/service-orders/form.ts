@@ -1,5 +1,3 @@
-// Converte o que está nos campos do formulário (texto) em uma OS válida, e o
-// caminho inverso para a edição. Funções puras, testadas.
 import { z } from 'zod';
 
 import { formatCents, parseMoneyToCents } from '../../lib/money';
@@ -34,7 +32,6 @@ export function formFromOrder(order: ServiceOrder): FormValues {
     client_phone: order.client_phone ? formatPhone(order.client_phone) : '',
     address: order.address,
     description: order.description,
-    // "1.250,50", sem o "R$ ", para editar.
     amount: formatCents(order.total_cents).replace('R$ ', ''),
     status: order.status,
     scheduled_at: order.scheduled_at,
@@ -43,9 +40,7 @@ export function formFromOrder(order: ServiceOrder): FormValues {
 
 type ParseResult = { ok: true; input: ServiceOrderInput } | { ok: false; errors: FormErrors };
 
-// paidAt vem da OS que está sendo editada (o pagamento é marcado por outro botão).
-// Regra: só OS concluída pode estar paga. Se o status sair de "Concluída", o
-// pagamento é apagado, para nunca existir OS paga e agendada ao mesmo tempo.
+// Só OS concluída pode estar paga: saiu de "Concluída", o pagamento é apagado.
 export function parseForm(values: FormValues, paidAt: string | null): ParseResult {
   const errors: FormErrors = {};
 

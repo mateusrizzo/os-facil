@@ -5,8 +5,6 @@ import { colors, radius, spacing, touchMin, typography } from '../theme';
 type Props = {
   label: string;
   onPress: () => void;
-  // primary: a ação principal da tela (uma só). text: ações secundárias.
-  // danger: ação destrutiva secundária, como excluir.
   variant?: 'primary' | 'text' | 'danger';
   loading?: boolean;
   disabled?: boolean;

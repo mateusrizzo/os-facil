@@ -1,4 +1,3 @@
-// Letras acentuadas do português e o equivalente sem acento.
 const ACCENTS: Record<string, string> = {
   á: 'a', à: 'a', â: 'a', ã: 'a', ä: 'a',
   é: 'e', è: 'e', ê: 'e', ë: 'e',
@@ -8,8 +7,6 @@ const ACCENTS: Record<string, string> = {
   ç: 'c', ñ: 'n',
 };
 
-// Para a busca: "João" e "joao" ficam iguais.
-// Usa a tabela acima em vez de String.normalize para não depender do motor JS do aparelho.
 export function normalizeText(input: string): string {
   return input
     .toLowerCase()

@@ -13,7 +13,6 @@ export const FILTER_LABELS: Record<Filter, string> = {
   canceled: 'Canceladas',
 };
 
-// "A receber" = concluída e ainda sem data de pagamento.
 export function isToReceive(order: ServiceOrder): boolean {
   return order.status === 'done' && order.paid_at === null;
 }
@@ -24,8 +23,6 @@ export function matchesFilter(order: ServiceOrder, filter: Filter): boolean {
   return order.status === filter;
 }
 
-// Busca por nome, endereço ou telefone, sem diferenciar acentos e maiúsculas.
-// O telefone é comparado só pelos dígitos, então "(11) 9123" e "119123" acham o mesmo.
 export function matchesQuery(order: ServiceOrder, query: string): boolean {
   const text = normalizeText(query);
   if (text === '') return true;
@@ -37,15 +34,13 @@ export function matchesQuery(order: ServiceOrder, query: string): boolean {
   return digits.length > 0 && order.client_phone !== null && order.client_phone.includes(digits);
 }
 
-// Mais recentes primeiro. A OS que ainda não foi enviada não tem created_at
-// e é a mais nova de todas, então vai para o topo.
+// OS ainda não enviada não tem created_at: é a mais nova, vai para o topo.
 function compareNewestFirst(a: ServiceOrder, b: ServiceOrder): number {
   if (!a.created_at) return -1;
   if (!b.created_at) return 1;
   return b.created_at.localeCompare(a.created_at);
 }
 
-// Lista pronta para a tela: sem excluídas, filtrada, buscada e ordenada.
 export function selectOrders(
   orders: Record<string, ServiceOrder>,
   filter: Filter,
@@ -56,8 +51,7 @@ export function selectOrders(
     .sort(compareNewestFirst);
 }
 
-// As chaves de getPendingChanges são caminhos como "id" ou "id/status".
-// O primeiro pedaço é sempre o id da OS.
+// Chaves de getPendingChanges: "id" ou "id/status".
 export function pendingIdsFrom(pendingChanges: Record<string, unknown> | undefined): Set<string> {
   return new Set(Object.keys(pendingChanges ?? {}).map((path) => path.split('/')[0]));
 }

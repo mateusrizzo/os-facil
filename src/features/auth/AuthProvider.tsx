@@ -5,14 +5,12 @@ import { supabase } from '../../lib/supabase';
 
 type AuthState = {
   session: Session | null;
-  // true até a sessão guardada no aparelho ser lida pela primeira vez.
   loading: boolean;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
 
-// A sessão vem do aparelho (getSession), então funciona offline. Depois,
-// onAuthStateChange avisa de login, logout e renovação do token.
+// getSession lê do aparelho, então funciona offline.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,3 @@
-// As datas são criadas com new Date(ano, mês, dia, ...), que usa o fuso do
-// aparelho, igual às funções do resumo. Assim os testes passam em qualquer fuso.
 // Lembrete: no Date, o mês começa em 0 (11 é dezembro).
 import type { ServiceOrder } from '../schema';
 import {
@@ -34,7 +32,6 @@ function order(fields: Partial<ServiceOrder>): ServiceOrder {
   };
 }
 
-// Atalho para datas locais em ISO, como ficam no estado.
 function at(year: number, month: number, day: number, hour = 12, minute = 0): string {
   return new Date(year, month, day, hour, minute).toISOString();
 }
@@ -45,10 +42,10 @@ const now = new Date(2026, 11, 9, 10, 0);
 describe('receivedInPeriod', () => {
   it('na semana, conta do domingo 23:59 e corta na segunda 00:00 seguinte', () => {
     const orders = [
-      order({ paid_at: at(2026, 11, 6, 23, 59), total_cents: 1 }), // domingo da semana passada
-      order({ paid_at: at(2026, 11, 7, 0, 0), total_cents: 100 }), // segunda 00:00: entra
-      order({ paid_at: at(2026, 11, 13, 23, 59), total_cents: 200 }), // domingo 23:59: entra
-      order({ paid_at: at(2026, 11, 14, 0, 0), total_cents: 1000 }), // segunda seguinte: fora
+      order({ paid_at: at(2026, 11, 6, 23, 59), total_cents: 1 }),
+      order({ paid_at: at(2026, 11, 7, 0, 0), total_cents: 100 }),
+      order({ paid_at: at(2026, 11, 13, 23, 59), total_cents: 200 }),
+      order({ paid_at: at(2026, 11, 14, 0, 0), total_cents: 1000 }),
     ];
 
     expect(receivedInPeriod(orders, 'week', now)).toEqual({ cents: 300, count: 2 });
@@ -56,9 +53,9 @@ describe('receivedInPeriod', () => {
 
   it('no mês, inclui o último dia e corta no dia 1 do mês seguinte', () => {
     const orders = [
-      order({ paid_at: at(2026, 10, 30, 23, 59), total_cents: 1 }), // 30 de novembro
+      order({ paid_at: at(2026, 10, 30, 23, 59), total_cents: 1 }),
       order({ paid_at: at(2026, 11, 1, 0, 0), total_cents: 100 }),
-      order({ paid_at: at(2026, 11, 31, 23, 59), total_cents: 200 }), // 31 de dezembro
+      order({ paid_at: at(2026, 11, 31, 23, 59), total_cents: 200 }),
       order({ paid_at: at(2027, 0, 1, 0, 0), total_cents: 1000 }),
     ];
 
@@ -79,9 +76,9 @@ describe('receivedInPeriod', () => {
 describe('previousPeriodReceived', () => {
   it('soma a semana anterior inteira', () => {
     const orders = [
-      order({ paid_at: at(2026, 10, 30, 0, 0), total_cents: 100 }), // segunda passada
-      order({ paid_at: at(2026, 11, 6, 23, 59), total_cents: 200 }), // domingo passado
-      order({ paid_at: at(2026, 11, 7, 0, 0), total_cents: 1000 }), // já é esta semana
+      order({ paid_at: at(2026, 10, 30, 0, 0), total_cents: 100 }),
+      order({ paid_at: at(2026, 11, 6, 23, 59), total_cents: 200 }),
+      order({ paid_at: at(2026, 11, 7, 0, 0), total_cents: 1000 }),
     ];
 
     expect(previousPeriodReceived(orders, 'week', now)).toEqual({ cents: 300, count: 2 });
@@ -114,9 +111,9 @@ describe('percentChange', () => {
 describe('toReceive', () => {
   it('soma as concluídas sem pagamento de qualquer época e ignora o resto', () => {
     const orders = [
-      order({ completed_at: at(2025, 0, 10), total_cents: 100 }), // concluída há quase 2 anos
+      order({ completed_at: at(2025, 0, 10), total_cents: 100 }),
       order({ completed_at: at(2026, 11, 8), total_cents: 200 }),
-      order({ paid_at: at(2026, 11, 8), total_cents: 1000 }), // já paga
+      order({ paid_at: at(2026, 11, 8), total_cents: 1000 }),
       order({ status: 'scheduled', total_cents: 1000 }),
       order({ total_cents: 1000, deleted: true }),
     ];
@@ -130,7 +127,7 @@ describe('completedInPeriod', () => {
     const orders = [
       order({ completed_at: at(2026, 11, 7, 0, 0) }),
       order({ completed_at: at(2026, 11, 13, 23, 59) }),
-      order({ completed_at: at(2026, 11, 6, 23, 59) }), // semana passada
+      order({ completed_at: at(2026, 11, 6, 23, 59) }),
       order({ completed_at: at(2026, 11, 8), deleted: true }),
       order({ completed_at: null }),
     ];
@@ -143,11 +140,11 @@ describe('completedInPeriod', () => {
 describe('scheduledAhead', () => {
   it('conta as agendadas de agora até o fim do período', () => {
     const orders = [
-      order({ status: 'scheduled', scheduled_at: at(2026, 11, 9, 9, 0) }), // já passou hoje
+      order({ status: 'scheduled', scheduled_at: at(2026, 11, 9, 9, 0) }),
       order({ status: 'scheduled', scheduled_at: at(2026, 11, 9, 14, 0) }),
       order({ status: 'scheduled', scheduled_at: at(2026, 11, 13, 23, 59) }),
-      order({ status: 'scheduled', scheduled_at: at(2026, 11, 20) }), // próxima semana
-      order({ status: 'quote', scheduled_at: at(2026, 11, 10) }), // não é agendada
+      order({ status: 'scheduled', scheduled_at: at(2026, 11, 20) }),
+      order({ status: 'quote', scheduled_at: at(2026, 11, 10) }),
       order({ status: 'scheduled', scheduled_at: at(2026, 11, 10), deleted: true }),
     ];
 
@@ -159,9 +156,9 @@ describe('scheduledAhead', () => {
 describe('earningsSeries', () => {
   it('no mês, mostra os últimos 6 meses com zero nos meses sem pagamento', () => {
     const orders = [
-      order({ paid_at: at(2026, 6, 15), total_cents: 100 }), // julho
-      order({ paid_at: at(2026, 11, 2), total_cents: 300 }), // dezembro
-      order({ paid_at: at(2026, 5, 30), total_cents: 9999 }), // junho: fora da janela
+      order({ paid_at: at(2026, 6, 15), total_cents: 100 }),
+      order({ paid_at: at(2026, 11, 2), total_cents: 300 }),
+      order({ paid_at: at(2026, 5, 30), total_cents: 9999 }),
     ];
 
     expect(earningsSeries(orders, 'month', now)).toEqual([
@@ -182,10 +179,10 @@ describe('earningsSeries', () => {
 
   it('na semana, mostra cada dia de segunda a domingo e destaca hoje', () => {
     const orders = [
-      order({ paid_at: at(2026, 11, 7, 0, 0), total_cents: 100 }), // segunda
-      order({ paid_at: at(2026, 11, 9, 8, 0), total_cents: 200 }), // quarta
-      order({ paid_at: at(2026, 11, 9, 18, 0), total_cents: 300 }), // quarta
-      order({ paid_at: at(2026, 11, 13, 23, 59), total_cents: 400 }), // domingo
+      order({ paid_at: at(2026, 11, 7, 0, 0), total_cents: 100 }),
+      order({ paid_at: at(2026, 11, 9, 8, 0), total_cents: 200 }),
+      order({ paid_at: at(2026, 11, 9, 18, 0), total_cents: 300 }),
+      order({ paid_at: at(2026, 11, 13, 23, 59), total_cents: 400 }),
     ];
 
     const series = earningsSeries(orders, 'week', now);

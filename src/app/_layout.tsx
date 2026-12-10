@@ -7,7 +7,6 @@ import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { initLocalData } from '../features/auth/initLocalData';
 import { colors } from '../theme';
 
-// Segura a splash até o armazenamento local e a sessão estarem prontos.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -23,8 +22,6 @@ export default function RootLayout() {
       });
   }, []);
 
-  // Sem o armazenamento local o app não funciona. O erro sobe para o
-  // ErrorBoundary padrão do Expo Router.
   if (error) {
     throw error;
   }
@@ -41,7 +38,6 @@ export default function RootLayout() {
   );
 }
 
-// Guard de sessão: com sessão, só a área logada; sem sessão, só o login.
 function RootNavigator() {
   const { session, loading } = useAuth();
 

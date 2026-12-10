@@ -13,7 +13,6 @@ type Props =
       onAction?: () => void;
     };
 
-// Estados de tela inteira: carregando, vazio e erro.
 export function ScreenState(props: Props) {
   if (props.kind === 'loading') {
     return (

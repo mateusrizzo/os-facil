@@ -5,17 +5,13 @@ import { supabase } from '../../lib/supabase';
 import { getPendingCount } from '../service-orders/serviceOrders';
 import { resetServiceOrdersStore } from '../service-orders/store';
 
-// Sai da conta e apaga os dados locais.
-// scope 'local' remove a sessão do aparelho sem chamar o servidor, então
-// funciona offline.
+// scope 'local' não chama o servidor, então funciona offline.
 export async function signOut(): Promise<void> {
   await resetServiceOrdersStore();
   await supabase.auth.signOut({ scope: 'local' });
   clearLocalData();
 }
 
-// Pergunta antes de sair se houver OS ainda não enviadas, porque o logout apaga
-// o que está só no aparelho. Devolve true se o usuário confirmou.
 export function confirmSignOut(): Promise<boolean> {
   const pending = getPendingCount();
   if (pending === 0) {

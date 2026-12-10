@@ -45,8 +45,6 @@ export function LoginScreen() {
       setFormError(authErrorMessage(error));
       return;
     }
-    // Com sessão, o guard do layout raiz leva para a lista. Sem sessão, o
-    // projeto exige confirmação de e-mail.
     if (data.session === null) {
       setInfo('Conta criada. Confirme pelo link enviado para o seu e-mail e depois entre.');
       setMode('signIn');

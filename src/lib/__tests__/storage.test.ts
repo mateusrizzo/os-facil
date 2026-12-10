@@ -1,6 +1,5 @@
-// Testa a chave de criptografia e a abertura do MMKV, com SecureStore e MMKV
-// simulados em memória. O estado simulado fica fora dos módulos para sobreviver
-// ao jest.resetModules(), que simula o app sendo fechado e aberto de novo.
+// O estado simulado fica fora dos módulos para sobreviver ao jest.resetModules(),
+// que simula o app sendo fechado e aberto de novo.
 
 const mockSecureStore = new Map<string, string>();
 const mockSetItemOptions: unknown[] = [];
@@ -23,7 +22,6 @@ jest.mock('expo-crypto', () => ({
   }),
 }));
 
-// Simula o arquivo do MMKV: os dados só são legíveis com a chave usada para gravar.
 type MockFile = { encryptionKey?: string; data: Map<string, string> };
 const mockFiles = new Map<string, MockFile>();
 
@@ -49,10 +47,8 @@ jest.mock('react-native-mmkv', () => ({
 
 const KEY_NAME = 'osfacil-mmkv-key';
 
-// Carrega os módulos do zero, como numa nova abertura do app.
 function openApp() {
   jest.resetModules();
-  // require (e não import) para carregar uma cópia nova depois do reset.
   /* eslint-disable @typescript-eslint/no-require-imports */
   return {
     secureKey: require('../secureKey') as typeof import('../secureKey'),
@@ -134,13 +130,11 @@ describe('initStorage', () => {
     await first.initStorage();
     first.getStorage().set('ordem', 'OS 1');
 
-    // Outra chave válida no SecureStore, como depois de um reset do Keystore.
     mockSecureStore.set(KEY_NAME, 'B'.repeat(32));
 
     const second = openApp().storage;
     await expect(second.initStorage()).resolves.toEqual({ dataWasReset: true });
     expect(second.getStorage().getString('ordem')).toBeUndefined();
-    // Grava a verificação de novo, então a próxima abertura já é normal.
     const third = openApp().storage;
     await expect(third.initStorage()).resolves.toEqual({ dataWasReset: false });
   });

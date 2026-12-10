@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Mesmos valores e limites das constraints da tabela service_orders.
 export const STATUSES = ['quote', 'scheduled', 'done', 'canceled'] as const;
 export type Status = (typeof STATUSES)[number];
 
@@ -11,10 +10,8 @@ export const STATUS_LABELS: Record<Status, string> = {
   canceled: 'Cancelada',
 };
 
-// Datas em texto ISO, como o Supabase devolve. Assim nunca entra um Date no estado.
 const isoDate = z.iso.datetime({ offset: true, message: 'Data inválida.' });
 
-// O que o formulário envia. O valor já chega em centavos e o telefone só com dígitos.
 export const serviceOrderSchema = z.object({
   client_name: z
     .string()
@@ -43,14 +40,7 @@ export const serviceOrderSchema = z.object({
 
 export type ServiceOrderInput = z.infer<typeof serviceOrderSchema>;
 
-// A OS como fica no estado local. Os campos opcionais são preenchidos pelo
-// servidor no primeiro sync: enquanto created_at estiver vazio, o Legend-State
-// sabe que a OS ainda precisa ser criada (insert) e não atualizada.
-//
-// completed_at (ISO ou null, como o paid_at) fica fora do serviceOrderSchema
-// porque o formulário não mostra nem envia esse campo: quem preenche é o
-// módulo serviceOrders, conforme o status. É opcional porque OS salvas no
-// aparelho antes da coluna existir podem ainda não ter o campo.
+// created_at vazio diz ao Legend-State que a OS ainda precisa de insert, não update.
 export type ServiceOrder = ServiceOrderInput & {
   id: string;
   deleted: boolean;

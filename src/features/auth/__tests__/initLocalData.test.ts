@@ -1,5 +1,3 @@
-// "Chave que não abre os dados força o login": a parte do MMKV está em
-// lib/__tests__/storage.test.ts; aqui fica a ligação com a sessão.
 import { initLocalData } from '../initLocalData';
 
 const mockInitStorage = jest.fn();

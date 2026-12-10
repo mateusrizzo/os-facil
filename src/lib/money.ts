@@ -21,6 +21,20 @@ export function formatCents(cents: number): string {
   return `R$ ${reais},${centavos}`;
 }
 
+// Máscara do campo de valor: os dígitos entram pela direita, como numa
+// maquininha de cartão. "1", "12", "125" viram "0,01", "0,12", "1,25".
+export function maskMoneyInput(text: string): string {
+  let digits = text.replace(/\D/g, '');
+  while (Number(digits) > MAX_CENTS) {
+    digits = digits.slice(0, -1);
+  }
+  const cents = Number(digits);
+  if (cents === 0) {
+    return '';
+  }
+  return formatCents(cents).replace('R$ ', '');
+}
+
 export function formatShortCents(cents: number): string {
   const reais = Math.round(cents / 100);
   if (reais < 1000) {

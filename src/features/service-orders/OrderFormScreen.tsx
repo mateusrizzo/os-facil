@@ -17,6 +17,7 @@ import { DateTimeField } from '../../components/DateTimeField';
 import { ScreenState } from '../../components/ScreenState';
 import { TextField } from '../../components/TextField';
 import { formatDateTime } from '../../lib/date';
+import { maskMoneyInput } from '../../lib/money';
 import { colors, spacing, typography } from '../../theme';
 import { STATUS_COLORS } from './components/statusColors';
 import { isToReceive } from './filters';
@@ -143,9 +144,9 @@ function OrderForm({ id, initial }: { id?: string; initial: FormValues }) {
             <TextField
               label="Valor (R$)"
               value={values.amount}
-              onChangeText={(v) => setField('amount', v)}
+              onChangeText={(v) => setField('amount', maskMoneyInput(v))}
               error={errors.amount}
-              keyboardType="decimal-pad"
+              keyboardType="number-pad"
               placeholder="150,00"
             />
           </View>

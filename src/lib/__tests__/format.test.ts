@@ -1,4 +1,4 @@
-import { formatCents, formatShortCents, MAX_CENTS, parseMoneyToCents } from '../money';
+import { formatCents, formatShortCents, maskMoneyInput, MAX_CENTS, parseMoneyToCents } from '../money';
 import { formatPhone, normalizePhone } from '../phone';
 import { normalizeText } from '../text';
 
@@ -40,6 +40,32 @@ describe('formatCents', () => {
 
   it('faz o caminho inverso do parse', () => {
     expect(parseMoneyToCents(formatCents(987654))).toBe(987654);
+  });
+});
+
+describe('maskMoneyInput', () => {
+  it.each([
+    ['1', '0,01'],
+    ['12', '0,12'],
+    ['125', '1,25'],
+    ['125050', '1.250,50'],
+    ['1.250,505', '12.505,05'],
+    ['1.250,5', '125,05'],
+  ])('"%s" vira "%s"', (input, masked) => {
+    expect(maskMoneyInput(input)).toBe(masked);
+  });
+
+  it('apagar tudo deixa o campo vazio', () => {
+    expect(maskMoneyInput('0,0')).toBe('');
+    expect(maskMoneyInput('')).toBe('');
+  });
+
+  it('não passa do maior valor aceito pelo banco', () => {
+    expect(maskMoneyInput('21.474.836,479')).toBe('21.474.836,47');
+  });
+
+  it('o texto mascarado sempre passa no parse', () => {
+    expect(parseMoneyToCents(maskMoneyInput('987654'))).toBe(987654);
   });
 });
 
